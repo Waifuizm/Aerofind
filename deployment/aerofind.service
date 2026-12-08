@@ -1,0 +1,17 @@
+[Unit]
+Description=AeroFind Flask Backend
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/AeroFind/backend
+EnvironmentFile=/home/ubuntu/AeroFind/backend/.env
+ExecStart=/home/ubuntu/AeroFind/backend/.venv/bin/gunicorn --workers 2 --bind 0.0.0.0:8000 app:app
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+

@@ -35,7 +35,14 @@ app.config.update(
     SESSION_COOKIE_SAMESITE='Lax',
     SESSION_COOKIE_SECURE=os.getenv('COOKIE_SECURE') == '1'
 )
-
+if os.getenv('DB_SSL_CA'):
+    app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
+        'connect_args': {
+            'ssl_ca': os.environ['DB_SSL_CA'],
+            'ssl_verify_cert': True,
+            'ssl_verify_identity': True
+        }
+    }
 db = SQLAlchemy(app)
 
 
