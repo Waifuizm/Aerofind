@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Home | AeroFind</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body data-page="index">
+  <nav id="navbar"></nav>
+  <main class="container py-4">
+    <div id="alert" role="alert"></div>
+    <section class="hero text-center rounded-4 p-5 mb-4">
+      <h1 class="display-5 fw-bold">AeroFind</h1>
+      <p class="lead">Airport Lost and Found Management System</p>
+      <a class="btn btn-light btn-lg m-1" href="report.html?type=lost">Report Lost Item</a>
+      <a class="btn btn-outline-light btn-lg m-1" href="report.html?type=found">Report Found Item</a>
+    </section>
+    <div class="row g-3 text-center">
+      <div class="col-md-4"><div class="card h-100 card-body"><h5>1. Report</h5>Submit the details and a photo.</div></div>
+      <div class="col-md-4"><div class="card h-100 card-body"><h5>2. Search</h5>Filter items by status, category or keyword.</div></div>
+      <div class="col-md-4"><div class="card h-100 card-body"><h5>3. Recover</h5>Staff update the status when an item is returned.</div></div>
+    </div>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
