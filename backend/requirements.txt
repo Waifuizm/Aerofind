@@ -1,0 +1,8 @@
+Flask>=3.0,<4
+Flask-SQLAlchemy>=3.1,<4
+PyMySQL>=1.1,<2
+cryptography
+python-dotenv
+boto3
+Pillow
+gunicorn; sys_platform != "win32"
