@@ -1,8 +1,5 @@
-.aws-sam/
-__pycache__/
-.venv/
 .env
-.env.*
+.venv/
+__pycache__/
 *.pem
-lambda/package/
-lambda/lambda_deployment.zip
+uploads/
