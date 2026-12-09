@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Report Item | AeroFind</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body data-page="report">
+  <nav id="navbar"></nav>
+  <main class="container py-4">
+    <div id="alert" role="alert"></div>
+    <form id="reportForm" class="card card-body mx-auto wide">
+      <h1 class="h3" id="formTitle">Report Item</h1>
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-label" for="title">Item name</label><input class="form-control" id="title" name="title" required maxlength="100"></div>
+        <div class="col-md-6"><label class="form-label" for="category">Category</label><select class="form-select" id="category" name="category" required></select></div>
+        <div class="col-md-6"><label class="form-label" for="location">Location</label><input class="form-control" id="location" name="location" placeholder="Terminal 2, Gate B4" required></div>
+        <div class="col-md-6"><label class="form-label" for="date">Date</label><input class="form-control" id="date" name="date" type="date" required></div>
+        <div class="col-12"><label class="form-label" for="description">Description</label><textarea class="form-control" id="description" name="description" rows="3" required></textarea></div>
+        <div class="col-md-6"><label class="form-label" for="contact">Contact email</label><input class="form-control" id="contact" name="contact" type="email" required></div>
+        <div class="col-md-6"><label class="form-label" for="photo">Photo (JPG/PNG, max 5 MB)</label><input class="form-control" id="photo" name="photo" type="file" accept="image/jpeg,image/png"></div>
+        <div class="col-12"><img id="preview" class="img-thumbnail d-none preview" alt="Photo preview"></div>
+        <div class="col-12"><button class="btn btn-primary">Submit</button></div>
+      </div>
+    </form>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

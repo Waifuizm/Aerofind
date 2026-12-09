@@ -1,0 +1,6 @@
+body { background: #f4f7fb; }
+.navbar, .hero { background: linear-gradient(120deg, #0b3d91, #1e88e5); color: #fff; }
+.narrow { max-width: 400px; }
+.wide { max-width: 800px; }
+.preview { max-height: 200px; }
+.item-img { height: 160px; object-fit: cover; background: #e3e9f2; }
