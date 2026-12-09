@@ -1,22 +1,117 @@
 async function request(path, options = {}) {
-  const token = sessionStorage.getItem("token");
-  const headers = { ...(options.headers || {}) };
-  if (token) headers.Authorization = "Bearer " + token;
-  const res = await fetch(CONFIG.API_BASE + path, { ...options, headers });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || "Request failed (" + res.status + ")");
-  return data;
+    const token = sessionStorage.getItem("token");
+    const headers = { ...(options.headers || {}) };
+
+    if (token) headers["X-CSRF-Token"] = token;
+
+    const res = await fetch(CONFIG.API_BASE + path, {
+        ...options,
+        headers,
+        credentials: "same-origin"
+    });
+
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok) {
+        throw new Error(data.error || "Request failed (" + res.status + ")");
+    }
+
+    return data;
 }
-const json = (method, body) => ({ method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+
+const json = (method, body) => ({
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+});
+
+const formatStatus = (s) =>
+    s ? s[0].toUpperCase() + s.slice(1).toLowerCase() : "";
+
+const normalizeItem = (i) => ({
+    ...i,
+    title: i.item_name,
+    date: i.reported_date || i.date || i.created_at || "",
+    contact: i.reporter_email,
+    status: (i.status || "").toLowerCase()
+});
 
 const realApi = {
-  login: (c) => request("/login", json("POST", c)),
-  stats: () => request("/stats"),
-  list: (f = {}) => request("/items?" + new URLSearchParams(f)),
-  get: (id) => request("/items/" + encodeURIComponent(id)),
-  create: (formData) => request("/items", { method: "POST", body: formData }),
-  setStatus: (id, status) => request("/items/" + encodeURIComponent(id), json("PUT", { status })),
-  remove: (id) => request("/items/" + encodeURIComponent(id), { method: "DELETE" }),
+    async login(c) {
+        const data = await request("/login", json("POST", {
+            email: c.username,
+            password: c.password
+        }));
+        return { ...data, token: data.csrf_token };
+    },
+
+    stats: () => request("/statistics"),
+
+    async categories() {
+        const data = await request("/categories");
+        return Array.isArray(data) ? data : data.categories;
+    },
+
+    async list(f = {}) {
+        const params = new URLSearchParams();
+
+        if (f.q) params.set("q", f.q);
+        if (f.status) params.set("status", formatStatus(f.status));
+        if (f.category) params.set("category_id", f.category);
+
+        const items = await request("/items?" + params);
+        return items.map(normalizeItem);
+    },
+
+    async get(id) {
+        return normalizeItem(
+            await request("/items/" + encodeURIComponent(id))
+        );
+    },
+
+    async create(fd) {
+        const item = await request("/items", json("POST", {
+            item_name: fd.get("title"),
+            category_id: Number(fd.get("category")),
+            location: fd.get("location"),
+            description: fd.get("description"),
+            status: formatStatus(fd.get("status")),
+            reporter_email: fd.get("contact") || "",
+            reporter_name: fd.get("reporter_name") || ""
+        }));
+
+        const photo = fd.get("photo");
+
+        if (photo && photo.size > 0) {
+            const upload = new FormData();
+            upload.append("item_id", item.id);
+            upload.append("file", photo);
+
+            try {
+                await request("/upload", {
+                    method: "POST",
+                    body: upload
+                });
+            } catch (err) {
+                throw new Error("Item " + item.id +
+                    " was created, but photo upload failed: " +
+                    err.message + ". Do not submit the item again.");
+            }
+        }
+
+        return item;
+    },
+
+    setStatus: (id, status) =>
+        request("/items/" + encodeURIComponent(id) + "/status",
+            json("PATCH", { status: formatStatus(status) })),
+
+    remove: (id) =>
+        request("/items/" + encodeURIComponent(id), {
+            method: "DELETE"
+        }),
+
+    logout: () => request("/logout", { method: "POST" })
 };
 
 const SAMPLE = [
