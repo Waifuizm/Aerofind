@@ -1,3 +1,4 @@
+from botocore.config import Config
 
 import os, io, uuid, hmac, secrets, click
 import boto3
@@ -171,14 +172,30 @@ def list_items():
 
     rows = db.session.execute(text(sql), params).mappings()
 
-    return jsonify([dict(r) for r in rows])
+    items = [dict(r) for r in rows]
+
+    bucket = os.getenv('S3_BUCKET')
+
+    if bucket:
+        for item in items:
+            if item.get('image_key'):
+                item['image_url'] = s3().generate_presigned_url(
+                    'get_object',
+                    Params={
+                        'Bucket': bucket,
+                        'Key': item['image_key']
+                    },
+                    ExpiresIn=300
+                )
+
+    return jsonify(items)
 
 
 @app.get('/api/items/<int:item_id>')
 @staff_required
 def item_detail(item_id):
     row = db.session.execute(
-        text('SELECT * FROM items WHERE id = :id'),
+        text('SELECT i.*, c.name AS category FROM items i JOIN categories c ON i.category_id = c.id WHERE i.id = :id'),
         {'id': item_id}
     ).mappings().first()
 
@@ -390,7 +407,12 @@ def statistics():
 def s3():
     return boto3.client(
         's3',
-        region_name=os.getenv('AWS_REGION')
+        region_name='eu-north-1',
+        endpoint_url='https://s3.eu-north-1.amazonaws.com',
+        config=Config(
+            signature_version='s3v4',
+            s3={'addressing_style': 'virtual'}
+        )
     )
 
 
