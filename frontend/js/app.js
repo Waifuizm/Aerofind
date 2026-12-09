@@ -28,15 +28,23 @@ function renderNav() {
 function renderItems(items) {
   $("#itemList").innerHTML = items.length ? items.map((i) => `
     <div class="col-sm-6 col-lg-4"><div class="card h-100">
-      ${i.image_url ? `<img class="card-img-top item-img" src="${esc(i.image_url)}" alt="${esc(i.title)}">` : `<div class="item-img card-img-top d-flex align-items-center justify-content-center">No photo</div>`}
-      <div class="card-body">${badge(i.status)}<h5 class="mt-2">${esc(i.title)}</h5>
+      ${i.image_url ? `<img class="card-img-top item-img" src="${esc(i.image_url)}" alt="${esc(i.item_name)}">` : `<div class="item-img card-img-top d-flex align-items-center justify-content-center">No photo</div>`}
+      <div class="card-body">${badge(i.status)}<h5 class="mt-2">${esc(i.item_name)}</h5>
       <p class="mb-2 text-muted">${esc(i.location)} · ${esc(i.date)}</p>
       <a class="btn btn-sm btn-outline-primary" href="detail.html?id=${encodeURIComponent(i.id)}">Details</a></div>
     </div></div>`).join("") : `<p class="text-muted">No items found.</p>`;
 }
 
-function fillCategories(first) {
-  $("#category").innerHTML = `<option value="">${first}</option>` + CATEGORIES.map((c) => `<option>${c}</option>`).join("");
+async function fillCategories(first) {
+    const categories = CONFIG.USE_MOCK
+        ? CATEGORIES.map(c => ({id: c, name: c}))
+        : await api.categories();
+
+    $("#category").innerHTML =
+        `<option value="">${esc(first)}</option>` +
+        categories.map(c =>
+            `<option value="${esc(c.id)}">${esc(c.name)}</option>`
+        ).join("");
 }
 
 const pages = {
@@ -53,14 +61,14 @@ const pages = {
   async dashboard() {
     if (!loggedIn()) return location.replace("login.html");
     const s = await api.stats();
-    $("#stats").innerHTML = [["Total", s.total], ["Lost", s.lost], ["Found", s.found], ["Returned", s.returned]]
+    $("#stats").innerHTML = [["Total", s.total], ["Lost", s.Lost], ["Found", s.Found], ["Returned", s.Returned]]
       .map(([label, n]) => `<div class="col-6 col-md-3"><div class="card card-body text-center"><div class="display-6">${esc(n)}</div>${label}</div></div>`).join("");
     renderItems((await api.list()).slice(0, 6));
   },
-  report() {
+  async report() {
     const type = params.get("type") === "found" ? "found" : "lost";
     $("#formTitle").textContent = type === "found" ? "Report Found Item" : "Report Lost Item";
-    fillCategories("Select...");
+    await fillCategories("Select...");
     const photo = $("#photo"), preview = $("#preview");
     photo.addEventListener("change", () => {
       const f = photo.files[0];
@@ -86,7 +94,7 @@ const pages = {
     });
   },
   async items() {
-    fillCategories("All categories");
+    await fillCategories("All categories");
     const form = $("#filters");
     let latest = 0;
     const refresh = async () => {
@@ -103,8 +111,8 @@ const pages = {
   async detail() {
     const i = await api.get(params.get("id"));
     $("#detail").innerHTML = `<div class="card card-body mx-auto wide">
-      ${i.image_url ? `<img class="img-fluid rounded mb-3" src="${esc(i.image_url)}" alt="${esc(i.title)}">` : ""}
-      <div>${badge(i.status)}</div><h1 class="h3 mt-2">${esc(i.title)}</h1><p>${esc(i.description)}</p>
+      ${i.image_url ? `<img class="img-fluid rounded mb-3" src="${esc(i.image_url)}" alt="${esc(i.item_name)}">` : ""}
+      <div>${badge(i.status)}</div><h1 class="h3 mt-2">${esc(i.item_name)}</h1><p>${esc(i.description)}</p>
       <ul><li>Category: ${esc(i.category)}</li><li>Location: ${esc(i.location)}</li><li>Date: ${esc(i.date)}</li>${i.contact ? `<li>Contact: ${esc(i.contact)}</li>` : ""}</ul>
       ${loggedIn() ? `<div><button class="btn btn-success me-2" id="returned">Mark as returned</button><button class="btn btn-outline-danger" id="delete">Delete</button></div>` : ""}</div>`;
     $("#returned")?.addEventListener("click", async () => {
